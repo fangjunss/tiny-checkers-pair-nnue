@@ -4,12 +4,12 @@
 [![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/fangjunss/tiny-checkers-pair-nnue/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 [![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/fangjunss/tiny-checkers-pair-nnue/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
-A deterministic 4 KB Python 3.13 English checkers engine (`main.py`, 4,088 bytes packed via `makefun compress`) combining a 36-bit ghost-square bitboard, SWAR big-int 4-phase dual-perspective Pair-NNUE (quantized from 3 generations of self-play), and a full PVS alpha-beta search with transposition table, aspiration windows, safe ProbCut, reverse futility pruning, razoring, K1/K2 killers, history malus with gravity, LMR, and deterministic node-bank management.
+A deterministic 4 KB Python 3.13 English checkers engine (`main.py`, 4,094 bytes packed via `makefun compress`) combining a 36-bit ghost-square bitboard, an 8-bit SWAR `struct('>12H')` + 16-bit pair-lookup (`P16`) 4-phase dual-perspective Pair-NNUE (quantized from 4 generations of self-play with EGTB distillation), and a full PVS alpha-beta search with transposition table, aspiration windows, safe ProbCut, reverse futility pruning, razoring, K1/K2 killers, history malus with gravity, LMR, `PV_easy` early stop, and deterministic cloud-safe node-bank management.
 
 ## Architecture & verification
 
-- **Bitboard & NNUE**: 36-bit ghost-square bitboard (`MASK = 0xF7FBFDFEF`) with 12-hidden-unit, 4-phase dual-perspective Pair-NNUE (`qa = 32`, `out_shift = 4`) compiled to fast `LOAD_FAST` evaluators.
-- **Determinism**: Fixed 21M-node bank per trial with zero wall-clock or random branching; verified byte-for-byte on official `makefun grade-local` replay.
+- **Bitboard & NNUE**: 36-bit ghost-square bitboard (`MASK = 0xF7FBFDFEF`) with 12-hidden-unit, 4-phase dual-perspective 8-bit SWAR Pair-NNUE (`qa = 32`, `w1_max = 12`, `out_shift = 4`), unpacked via `struct.Struct('>12H')` and scored through a 65,536-entry clipped-ReLU product table (`P16`).
+- **Determinism**: Fixed 10.8M-node cloud-safe trial bank with zero wall-clock or random branching; verified byte-for-byte on official `makefun grade-local` replay (~89s local think time, 0 timeouts, 0 model calls).
 
 ## Run it
 
